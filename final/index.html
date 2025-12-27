@@ -1,0 +1,409 @@
+<!--fianl html-->
+<!--20221787 신민경-->
+
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Travel Archive</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div id="intro-screen" class="fullscreen-overlay">
+        <div class="intro-container">
+            <h1 class="intro-title">who are you?</h1>
+            <input type="text" id="nicknameInput" class="intro-input" placeholder="닉네임을 입력해주세요" onkeypress="handleEnter(event)">
+            <button class="main-btn" onclick="goToCharacterSelect()">next</button>
+        </div>
+    </div>
+
+    <div id="character-screen" class="fullscreen-overlay">
+        <div class="intro-container" style="max-width: 500px;">
+            <h1 class="intro-title" style="font-size: 2.5rem;">choose your character</h1>
+            <div class="char-grid">
+                <img src="ch1.png" alt="Char 1" class="char-choice selected" onclick="selectInitialChar(1)">
+                <img src="ch2.png" alt="Char 2" class="char-choice" onclick="selectInitialChar(2)">
+                <img src="ch3.png" alt="Char 3" class="char-choice" onclick="selectInitialChar(3)">
+                <img src="ch4.png" alt="Char 4" class="char-choice" onclick="selectInitialChar(4)">
+            </div>
+            <button class="main-btn" onclick="finishSetupAndLoading()">start archiving</button>
+        </div>
+    </div>
+
+    <div id="loading-screen" class="fullscreen-overlay">
+        <img src="loading.gif" alt="Loading..." class="loading-gif">
+        <div class="loading-text">Loading<span class="loading-dots"></span></div>
+    </div>
+
+    <div id="app-container" style="display: none;">
+        
+        <div class="modal-overlay" id="popupModal">
+            <div class="modal-content new-popup-design">
+                <button class="close-popup-btn" onclick="closeModal()">X</button>
+                <div class="popup-char-section">
+                    <button class="popup-arrow-btn" onclick="changeChar(-1)">&lt;</button>
+                    <div class="popup-char-bg">
+                        <img id="popupCharImage" src="ch1.png" alt="Current Character">
+                    </div>
+                    <button class="popup-arrow-btn" onclick="changeChar(1)">&gt;</button>
+                </div>
+                <input type="text" class="popup-nickname-input" id="popupNicknameInput" 
+                       placeholder="nickname" oninput="updateNickname(this.value)">
+            </div>
+        </div>
+
+        <main class="archive-section">
+            <div class="archive-header">
+                <h1 class="main-title" id="mainTitleText">My T-log</h1>
+                <div class="right-menu-container">
+                    <div class="profile-icon-container" id="profileBtn">
+                        <img id="headerCharImage" src="ch1.png" alt="Profile">
+                    </div>
+                    <div class="menu-buttons">
+                        <a href="#" class="menu-btn post-btn" onclick="showPostPage()">post<span class="badge">2</span></a>
+                        <a href="#" class="menu-btn" onclick="showNeighborsPage()">neighbors</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="cabinet-box-wrapper">
+                <div class="grid-container">
+                     <a class="cabinet-item" href="#" data-id="1" onclick="openTripDetail(this)">
+                        <img src="cabinet.png" class="cabinet-img" alt="travel cabinet">
+                        <div class="cabinet-title">My Trip</div>
+                    </a>
+                     <div class="cabinet-item add-cabinet" onclick="addCabinet()">
+                         <div class="plus-icon">+</div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+   <div id="post-page" class="post-screen" style="display: none;">
+        
+        <div class="neighbors-header" style="display: flex; justify-content: space-between; align-items: center; padding: 20px 25px;">
+            <h1 class="post-title" style="margin:0;">Post</h1>
+            <button class="add-neighbors-trigger" onclick="openSelectNeighbor(event)" style="cursor: pointer;">+</button>
+        </div>
+
+        <div class="post-tab-area" style="padding: 0 25px; margin-bottom: 20px;">
+            <div class="post-tab-container" style="background-color: rgba(0,0,0,0.05); border-radius: 25px; padding: 5px; display: inline-flex; gap: 5px;">
+                
+                <button id="tab-inbox" class="post-tab-btn active" onclick="switchPostTab('inbox')"
+                        style="background-color: white; border-radius: 20px; padding: 8px 20px; border: none; font-family: var(--font-jeju); font-weight: bold; font-size: 1rem; cursor: pointer; color: #333; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
+                    Inbox
+                </button>
+                
+                <button id="tab-send" class="post-tab-btn" onclick="switchPostTab('send')"
+                        style="background-color: transparent; border-radius: 20px; padding: 8px 20px; border: none; font-family: var(--font-jeju); font-weight: bold; font-size: 1rem; cursor: pointer; color: #999;">
+                    Sent
+                </button>
+            </div>
+        </div>
+
+        <div class="post-main-container">
+            <div id="inbox-list">
+                <div class="post-item" onclick="openPostcard('nicholas')">
+                    <div class="post-avatar"><img src="ch3.png" alt="Nicholas"></div>
+                    <div class="post-content">
+                        <div class="post-user">nicholas</div>
+                        <div class="post-message">secret message!</div>
+                    </div>
+                    <div class="post-badge">1</div>
+                </div>
+                <div class="post-item">
+                    <div class="post-avatar"><img src="ch2.png" alt="Juju"></div>
+                    <div class="post-content">
+                        <div class="post-user">juju</div>
+                        <div class="post-message">secret message!</div>
+                    </div>
+                    <div class="post-badge">1</div>
+                </div>
+            </div>
+
+            <div id="sent-list" style="display: none;">
+                <div class="post-item" onclick="openPostcard('me')">
+                    <div class="post-avatar"><img src="ch3.png" alt="To Nicholas"></div>
+                    <div class="post-content">
+                        <div class="post-user">nicholas</div>
+                        <div class="post-message">Hi! I'm in the UK right now...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <button class="back-to-main" onclick="showMain()">back</button>
+    </div>
+    
+    <div id="neighbors-page" class="post-screen" style="display: none;">
+        
+        <div class="neighbors-header">
+            <h1 class="post-title">neighbors</h1>
+            <button class="add-neighbors-trigger" onclick="openAddNeighborModal()">+</button>
+        </div>
+
+        <div class="post-main-container neighbors-list" id="neighbors-list-container">
+            <div class="neighbor-item">
+                <div class="post-avatar"><img src="ch3.png" alt="nicholas"></div>
+                <div class="post-user">nicholas</div>
+                <button class="go-btn">go!</button>
+            </div>
+            <div class="neighbor-item">
+                <div class="post-avatar"><img src="ch2.png" alt="juju"></div>
+                <div class="post-user">juju</div>
+                <button class="go-btn">go!</button>
+            </div>
+            <div class="neighbor-item">
+                <div class="post-avatar"><img src="ch4.png" alt="young"></div>
+                <div class="post-user">young</div>
+                <button class="go-btn">go!</button>
+            </div>
+        </div>
+        <button class="back-to-main" onclick="showMain()">back</button>
+    </div>
+
+    <div id="addNeighborModal" class="postcard-overlay" style="display: none;">
+        <div class="modal-content new-popup-design" style="width: 350px;">
+            <button class="close-popup-btn" onclick="closeAddNeighborModal()">X</button>
+            <div class="search-bar-box">
+                <input type="text" id="neighborSearchInput" class="search-input" placeholder="search your neighbor!">
+                <button class="search-icon-btn" onclick="searchNeighbor()">
+                    <img src="search.png" alt="search">
+                </button>
+            </div>
+            <div id="search-result-area" style="display: none; width: 100%; margin-top: 20px;">
+                <div class="neighbor-item search-item">
+                    <div class="post-avatar"><img src="ch1.png" alt="Jinny"></div>
+                    <div class="post-user">jinny</div>
+                    <button class="add-confirm-btn" onclick="addNeighborToList('jinny', 'ch1.png')">+</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="postcardModal" class="postcard-overlay" style="display: none;">
+        <div class="postcard-content">
+            <div class="postcard-header">
+                <div class="header-left">
+                    <img src="ch2.png" class="header-avatar">
+                    <div class="header-text">
+                        <div class="user-name">nicholas</div>
+                        <div class="trip-info">am 9:30 in united kingdom</div>
+                    </div>
+                </div>
+                <button class="close-postcard" onclick="closePostcard()">X</button>
+            </div>
+            <div class="postcard-body">
+                <img src="uk_trip.jpg" class="postcard-img"> 
+                <div class="postcard-msg-box">
+                    <p>Hi from the UK! It's amazing here. I wish you were here too. Let's visit together next time!</p>
+                    <button class="reply-btn" onclick="handleReply()">reply</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="selectNeighborModal" class="postcard-overlay" style="display: none;">
+        <div class="modal-content new-popup-design" style="width: 300px; min-height: 200px;">
+            <button class="close-popup-btn" onclick="closeSelectNeighbor()">X</button>
+            <h2 style="font-family: var(--font-jeju); color: var(--gray-dark); margin-bottom: 20px;">my neighbors</h2>
+            <div id="neighbor-selection-list" class="neighbor-selection-container">
+            </div>
+        </div>
+    </div>
+
+    <div id="writePostModal" class="postcard-overlay" style="display: none;">
+        <div class="write-card-content">
+            <button class="close-write-btn" onclick="closeWritePost()">X</button>
+            <div class="write-header">
+                <div class="write-avatar-box">
+                    <img id="writeTargetImg" src="ch3.png" alt="">
+                </div>
+                <div class="write-info-box">
+                    <div id="writeTargetName" class="write-name">nicholas</div>
+                    <input type="text" class="write-location-input" placeholder="Where are you now?">
+                </div>
+            </div>
+            <div class="write-body">
+                <div class="upload-section" onclick="triggerFileUpload()">
+                    <img id="previewImage" src="" style="display:none; width:100%; height:100%; object-fit:cover; border-radius: 15px;">
+                    <div id="uploadPlaceholder">
+                        upload<br>picture
+                    </div>
+                    <input type="file" id="fileInput" style="display: none;" accept="image/*" onchange="handleFileSelect(event)">
+                </div>
+                <div class="message-section">
+                    <textarea class="write-textarea" placeholder="Write your message..."></textarea>
+                </div>
+            </div>
+            <button class="send-action-btn" onclick="submitPostcard()">send</button>
+        </div>
+    </div>
+
+    <div id="bagSelectPopup" class="postcard-overlay" style="display: none; background: transparent;">
+        <div class="bag-popup-box">
+            <div class="bag-grid">
+                <img src="bag1.png" onclick="selectBag('bag1.png')">
+                <img src="bag2.png" onclick="selectBag('bag2.png')">
+                <img src="bag3.png" onclick="selectBag('bag3.png')">
+                <img src="bag4.png" onclick="selectBag('bag4.png')">
+            </div>
+        </div>
+    </div>
+
+    <div id="trip-detail-page" class="post-screen" style="display: none;">
+        
+        <div class="post-page-header" style="display: flex !important; justify-content: space-between !important; align-items: center !important; width: 100%; margin-bottom: 20px;">
+            
+            <div class="header-left-section" style="flex: 1;">
+                <input type="text" id="tripTitleInput" class="trip-title-input" placeholder="Trip Name" value="My Trip" 
+                       style="font-size: 2.5rem; border: none; background: transparent; font-weight: bold; width: 100%; outline: none; color: #555;">
+            </div>
+
+            <div class="header-right-section" style="display: flex !important; align-items: center !important; gap: 10px !important;">
+                
+                <button class="lock-btn" onclick="toggleLock()" title="Public / Private" 
+                        style="background: transparent; border: none; cursor: pointer; padding: 0; display: flex;">
+                    <img id="lockIcon" src="unlock.png" alt="unlock" width="35" height="35" style="object-fit: contain;">
+                </button>
+
+                <button class="delete-trip-btn" onclick="deleteCurrentTrip()" title="Delete" 
+                        style="background: transparent; border: none; cursor: pointer; padding: 0; display: flex;">
+                    <img src="trash.png" alt="Delete" class="trash-icon" width="35" height="35" style="object-fit: contain;">
+                </button>
+                
+                <button class="close-popup-btn" onclick="closeTripDetail()" 
+                        style="background: transparent; border: none; cursor: pointer; font-size: 1.8rem; color: #aaa; margin-left: 5px;">
+                    X
+                </button>
+            </div>
+        </div>
+        <div class="trip-info-container">
+            <div class="trip-row">
+                <div class="trip-label" style="min-width: auto; margin-right: 5px;">
+                    <img src="point.png" class="label-icon" alt="point"> 
+                </div>
+                <input type="text" id="tripDestInput" class="trip-input" placeholder="Where you go trip?">
+            </div>
+
+            <div class="trip-row-group">
+                <div class="trip-row date-section"> 
+                    <div class="trip-label">date</div>
+                    <div class="date-picker-group">
+                        <div class="date-set">
+                            <select id="startYear" class="date-select"></select> . 
+                            <select id="startMonth" class="date-select"></select> . 
+                            <select id="startDay" class="date-select"></select>
+                        </div>
+                        <span style="margin: 0 10px;">~</span>
+                        <div class="date-set">
+                            <select id="endYear" class="date-select"></select> . 
+                            <select id="endMonth" class="date-select"></select> . 
+                            <select id="endDay" class="date-select"></select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="trip-row with-section"> 
+                    <div class="trip-label">with</div>
+                    <div class="companions-container" id="companionsList">
+                        <button class="add-companion-btn" onclick="openSelectCompanion(event)">+</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="trip-body-wrapper">
+            
+           <div class="trip-left-tabs">
+                <button class="vertical-tab-btn active" onclick="switchTripTab('checklist')">
+                    <img src="checklist.png" class="tab-icon" alt="Checklist">
+                </button>
+    
+                <button class="vertical-tab-btn" onclick="switchTripTab('budget')">
+                    <img src="budget.png" class="tab-icon" alt="Budget">
+                </button>
+    
+                <button class="vertical-tab-btn" onclick="switchTripTab('record')">
+                    <img src="record.png" class="tab-icon" alt="Record">
+                </button>
+            </div>
+
+            <div class="trip-content-box vertical-mode">
+                
+                <div id="content-checklist" class="trip-tab-content" style="display:block;">
+                    <div id="checklist-wrapper" class="checklist-wrapper"></div>
+                    <button class="add-bag-section-btn" onclick="addNewBagSection()">+</button>
+                </div>
+                
+                <div id="content-budget" class="trip-tab-content" style="display:none;">
+                    <div class="budget-container">
+                        
+                        <div class="budget-section-group" id="group-transportation">
+                            <div class="budget-header-label">Transportation</div>
+                            <div class="budget-col-header-row">
+                                <div style="flex: 1;">Cost</div>
+                                <div style="flex: 1;">Mode</div>
+                                <div style="flex: 1.5;">Dep.</div>
+                                <div style="flex: 1.5;">Arr.</div>
+                                <div style="flex: 2;">Note</div>
+                            </div>
+                            <div class="budget-rows-container"></div>
+                            <div class="section-total-bar">
+                                <div class="total-label">Sub Total</div>
+                                <div class="total-value">0</div>
+                            </div>
+                        </div>
+
+                        <div class="budget-section-group" id="group-accommodation">
+                            <div class="budget-header-label">Accommodation</div>
+                            <div class="budget-col-header-row">
+                                <div style="flex: 1;">Cost</div>
+                                <div style="flex: 2;">Location</div>
+                                <div style="flex: 1;">Nights</div>
+                                <div style="flex: 3;">Note</div>
+                            </div>
+                            <div class="budget-rows-container"></div>
+                            <div class="section-total-bar">
+                                <div class="total-label">Sub Total</div>
+                                <div class="total-value">0</div>
+                            </div>
+                        </div>
+
+                        <div class="budget-section-group" id="group-others">
+                            <div class="budget-header-label">Others</div>
+                            <div class="budget-col-header-row">
+                                <div style="flex: 1;">Cost</div>
+                                <div style="flex: 4;">Note</div>
+                            </div>
+                            <div class="budget-rows-container"></div>
+                            <div class="section-total-bar">
+                                <div class="total-label">Sub Total</div>
+                                <div class="total-value">0</div>
+                            </div>
+                        </div>
+
+                        <div class="grand-total-wrapper">
+                            <div class="grand-total-label">TOTAL</div>
+                            <div class="grand-total-display" id="grandTotalDisplay">0</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="content-record" class="trip-tab-content" style="display:none;">
+                    <div class="record-container">
+                        <div id="record-grid" class="record-grid"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div> <script src="script.js"></script>
+
+</body>
+</html>
+
